@@ -55,23 +55,8 @@ jobs:
 
   macos-lane:
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: macos-14
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22.23.4'
-          cache: npm
-          cache-dependency-path: crates/yakshed-tauri/package-lock.json
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
-      - run: npm ci
-        working-directory: crates/yakshed-tauri
-      - run: cargo test --workspace --locked
-      - run: cargo test -p yakshed-secrets --features keychain-integration --test keychain_integration --locked
-      - run: npm run package
-        working-directory: crates/yakshed-tauri
-      - run: scripts/sign_and_notarize.sh
-      # GitHub-hosted macOS runners do not guarantee the interactive GUI session
-      # required by the osascript quit check; tauri_app_smoke.py remains a local gate.
+    uses: open-cli-collective/mac-relay/.github/workflows/build.yml@a7b2aa268a019092782bf5559c5aa0e85e011e23
+    with:
+      task: macos-lane
+      hosted: macos-14
+      minutes: 45
