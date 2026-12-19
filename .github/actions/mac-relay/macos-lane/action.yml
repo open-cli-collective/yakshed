@@ -24,6 +24,12 @@ runs:
     - run: npm run package
       working-directory: crates/yakshed-tauri
       shell: bash
+    - name: Enable Gatekeeper in the disposable Mac Relay guest
+      if: runner.environment == 'self-hosted' && startsWith(runner.name, 'mac-relay-')
+      shell: bash
+      run: |
+        sudo -n /usr/sbin/spctl --global-enable
+        /usr/sbin/spctl --status | grep -Fx 'assessments enabled'
     - run: scripts/sign_and_notarize.sh
       # GitHub-hosted macOS runners do not guarantee the interactive GUI session
       # required by the osascript quit check; tauri_app_smoke.py remains a local gate.
