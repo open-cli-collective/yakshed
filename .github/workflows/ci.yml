@@ -4,8 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    # Keep synchronize so draft updates rerun the Linux guidance/cheap lane.
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
 
 permissions:
   contents: read
@@ -16,6 +15,7 @@ concurrency:
 
 jobs:
   cheap-lane:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
